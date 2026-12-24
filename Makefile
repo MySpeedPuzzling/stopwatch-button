@@ -10,7 +10,7 @@ SOURCES := $(shell find src lib test include -name '*.cpp' -o -name '*.h' | grep
 PORT ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help setup test sim sim-build sim-test build build-toi build-hwtest ports flash flash-hwtest monitor erase \
+.PHONY: help setup test sim sim-build sim-test screenshots build build-toi build-hwtest ports flash flash-hwtest monitor erase \
         mock-server mock-test format format-check check clean need-pio
 
 help: ## List all commands
@@ -37,6 +37,9 @@ sim-build: need-pio
 
 sim-test: sim-build ## Simulate a power loss and check that the session is recovered
 	@python3 scripts/sim_smoke_test.py ./.pio/build/sim/program
+
+screenshots: sim-build ## Regenerate the pictures in docs/images
+	@python3 scripts/screenshots.py ./.pio/build/sim/program docs/images
 
 build: build-toi build-hwtest ## Build both firmwares (stopwatch and hardware test)
 
