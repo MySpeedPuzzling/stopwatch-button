@@ -1,0 +1,18 @@
+# PlatformIO build output and downloaded libraries
+.pio/
+.tools/
+compile_commands.json
+
+# Secrets: Wi-Fi password and API token. NEVER commit this file.
+include/secrets.h
+
+# Simulator and mock server data
+sim-data/
+mock-data/
+
+# Editors and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+__pycache__/
+*.pyc
