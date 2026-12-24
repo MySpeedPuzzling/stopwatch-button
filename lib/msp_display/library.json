@@ -1,0 +1,15 @@
+{
+  "name": "msp_display",
+  "version": "0.1.0",
+  "description": "Draws a ScreenModel into a U8g2 frame buffer. Uses only U8g2's C API, so it also runs on a computer.",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src",
+    "flags": [
+      "-Wall",
+      "-Wextra"
+    ]
+  }
+}
