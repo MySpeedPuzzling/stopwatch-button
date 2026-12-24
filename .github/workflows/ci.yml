@@ -35,6 +35,8 @@ jobs:
       - run: pip install platformio==$PLATFORMIO_VERSION clang-format==$CLANG_FORMAT_VERSION
       - run: make format-check
       - run: make test
+      # The simulator is built once; the two end-to-end tests then run side by side.
+      - run: make -j2 sim-test mock-test
 
   firmware:
     name: Firmware (${{ matrix.env }})
