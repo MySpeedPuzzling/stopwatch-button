@@ -49,7 +49,7 @@ make test
 make build
 ```
 
-- `make test` ends with a line like `136 test cases: 136 succeeded`. The number may differ, `failed` must not appear.
+- `make test` ends with a line like `125 test cases: 125 succeeded`. The number may differ, `failed` must not appear.
 - `make build` ends with `[SUCCESS]`. The first build downloads the compiler (about 5 GB of disk space) and can take
   many minutes. After that, builds take seconds.
 
@@ -179,7 +179,19 @@ make flash
 make monitor
 ```
 
-On the very first start, the board shows "Starting..." for a few seconds while it prepares its storage. Then:
+On the very first start, the board shows "Starting..." for a few seconds while it prepares its storage. **The monitor may
+show alarming red lines then. They are normal, once:**
+
+```
+E (3651) esp_littlefs: ... Corrupted dir pair at {0x0, 0x1}
+E (3653) esp_littlefs: mount failed,  (-84)
+[storage] first start: formatting the data partition, this takes a few seconds
+...
+[storage] OK, 8192 of 917504 bytes used
+```
+
+The last line counts: `[storage] OK`. If you opened the monitor too late to see all this, that is fine too. Then the
+display shows:
 
 ![The start screen](images/ready.png)
 
