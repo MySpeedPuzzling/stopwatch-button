@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLATFORMIO_VERSION: "6.2.0"
+  CLANG_FORMAT_VERSION: "23.1.8"
+
+jobs:
+  core:
+    name: Tests and formatting
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio
+            .pio
+          key: core-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio==$PLATFORMIO_VERSION clang-format==$CLANG_FORMAT_VERSION
+      - run: make format-check
+      - run: make test
+
+  firmware:
+    name: Firmware (${{ matrix.env }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [toi, hwtest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio
+            .pio
+          key: firmware-${{ runner.os }}-${{ matrix.env }}-${{ hashFiles('platformio.ini', 'partitions.csv') }}
+      - run: pip install platformio==$PLATFORMIO_VERSION
+      - run: make build-${{ matrix.env }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-${{ matrix.env }}
+          if-no-files-found: error
+          path: |
+            .pio/build/${{ matrix.env }}/firmware.bin
+            .pio/build/${{ matrix.env }}/bootloader.bin
+            .pio/build/${{ matrix.env }}/partitions.bin
