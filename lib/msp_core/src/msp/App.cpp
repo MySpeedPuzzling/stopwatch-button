@@ -187,11 +187,14 @@ void App::resumeSession(uint64_t atMs) {
     }
     std::optional<uint64_t> pauseMs;
     const auto wallNow = wallAt(atMs);
-    const auto wallPaused = journal_.openSession() ? journal_.openSession()->lastEventAt : std::nullopt;
     if (pausedAtMono_) {
         pauseMs = atMs - *pausedAtMono_;
-    } else if (wallNow && wallPaused && *wallNow >= *wallPaused) {
-        pauseMs = static_cast<uint64_t>(*wallNow - *wallPaused);  // the device was off in between
+    } else if (wallNow && journal_.openSession()) {
+        // The device was off in between. If the time was known then and is known now, use that.
+        const int64_t pausedAt = journal_.openSession()->lastEventAt.value_or(INT64_MAX);
+        if (*wallNow >= pausedAt) {
+            pauseMs = static_cast<uint64_t>(*wallNow - pausedAt);
+        }
     }
     pausedAtMono_.reset();
     recovered_ = false;
