@@ -39,4 +39,4 @@ command -v clang-format >/dev/null 2>&1 && echo "    OK: $(clang-format --versio
 
 echo
 echo "Done. Next step: make test"
-echo "The first 'make build' downloads about 1 GB of compiler and libraries, so do it on a good connection."
+echo "The first build downloads the ESP32 compiler. It needs about 5 GB of free disk space and some patience."
